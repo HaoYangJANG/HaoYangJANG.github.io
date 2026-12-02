@@ -174,20 +174,26 @@ window.RESUME_DATA = {
     {
       id: "diffusion-detection",
       number: "03",
-      title: "基于流匹配与频域细节增强的遥感目标检测",
+      title: "FLARE｜融合频谱与边界线索的流匹配目标检测",
       category: "目标检测",
-      summary: "面向 DIOR-HBB 20 类遥感目标，在 DiffuDETR 流匹配框架中组合频域细节增强、渐进式分布细化与边界证据校准，输出目标类别和水平边界框。",
-      stack: ["DiffuDETR", "Flow Matching", "Frequency Enhancement", "PDR", "Boundary Evidence", "DIOR-HBB"],
+      summary: "面向遥感与无人机图像中的小目标、密集实例和遮挡边界，基于 DiffuDETR 构建 FLARE，结合前景引导细节增强（FGDE）、渐进式分布细化（PDR）与候选对齐边界证据（CABE），通过三轮共享权重的框状态更新完成检测，并在 DIOR 与 VisDrone2019-DET 上验证。",
+      stack: ["DiffuDETR", "Flow Matching", "FGDE", "PDR", "CABE", "DIOR", "VisDrone2019-DET"],
       metric: {
         value: "+0.72 AP",
-        label: "三模块全开较基线（各组 AP 最佳轮）"
+        label: "DIOR · 较匹配多尺度基线"
       },
-      pipeline: ["DIOR-HBB 图像", "频域细节与前景引导", "PDR 流式框细化", "边界证据校准", "类别与水平框输出"],
+      pipeline: ["遥感 / 无人机图像", "FGDE 前景引导细节", "PDR 候选偏移分布", "CABE 边界证据校正", "三轮更新 / 分类 NMS 合并"],
       bullets: [
-        "频域细节增强：对浅层特征进行多尺度平滑与细节分离，并结合前景监督自适应融合细节信息，再调制检测查询，帮助保留小目标纹理线索。",
-        "渐进式分布细化（PDR）：在三步 Flow 更新中以递进权重融合粗细框端点，并利用边框分布细化四条边的位置，逐步更新候选框。",
-        "边界证据校准：沿候选框边缘读取对应图像位置的视觉特征，结合内外区域对比预测边界修正量，并校准细化后候选框的质量分数。",
-        "DIOR-HBB 验证结果：基线在 80k 的 AP 最佳轮为 AP 56.7543、APs 19.5236；三模块全开在 75k 的 AP 最佳轮为 AP 57.4733、APs 20.9296，分别提升 0.7190 和 1.4060 个百分点。"
+        "前景引导细节增强（FGDE）：通过多尺度局部参考提取浅层细节残差，按前景概率加权后注入检测特征与解码器查询，补充小目标纹理和定位线索。",
+        "渐进式分布细化（PDR）：为候选框四条边预测离散偏移分布，以期望解码得到细化边界，并在三轮更新中逐步提高细化框在端点中的权重，推进后续框状态。",
+        "候选对齐边界证据（CABE）：按候选偏移对应的边界位置采样外观与内外对比特征，校正偏移分布；解码后重新读取细化边界，以 IoU 监督校准分类分数。",
+        "三轮共享与序列监督：复用图像特征及六层解码器参数，对每轮预测分别匹配并施加检测、分布和边界证据监督，推理时合并三轮输出并进行分类 NMS。",
+        "跨数据集验证：DIOR 达到 57.47 AP、20.93 APs，较匹配多尺度基线分别提升 0.72 和 1.41；VisDrone2019-DET 的完整配置达到 32.86 AP，较基线提升 3.53。"
+      ],
+      resultHighlights: [
+        { label: "DIOR", value: "57.47 AP", detail: "较匹配多尺度基线 56.75 AP 提升 0.72。" },
+        { label: "VisDrone2019-DET", value: "32.86 AP", detail: "完整配置较基线 29.33 AP 提升 3.53。" },
+        { label: "DIOR 配置参数量", value: "59.46 M", detail: "对应基线为 58.06 M，采用三轮共享权重。" }
       ]
     },
     {
@@ -278,46 +284,49 @@ window.RESUME_DATA = {
     },
     {
       id: "freqflow-detr",
-      title: "FreqFlow-DETR",
-      subtitle: "融合频域细节增强与边界证据的渐进式流匹配遥感目标检测",
-      venue: "CCF C",
+      title: "FLARE",
+      subtitle: "融合频谱与边界线索的流匹配目标检测",
+      venue: "ICME 2027 · CCF C",
       status: "在投",
       authors: [],
-      links: [],
-      summary: "以 DiffuDETR 为基础，引入流匹配定位过程，面向遥感图像中小目标细节弱、背景纹理复杂和边界难辨的问题，构建频域细节增强、渐进式分布细化（PDR）与边界证据对齐三个模块。模型结合图像特征，通过三步 Flow 更新逐步细化候选框，输出目标类别、水平边界框与置信分数，在 DIOR-HBB 20 类目标检测任务上完成实验验证。",
-      tags: ["遥感目标检测", "Flow Matching", "频域细节增强", "PDR", "边界证据对齐", "DIOR-HBB"],
+      links: [{ label: "论文详情", url: "assets/flare-icme2027-paper.pdf" }],
+      summary: "针对遥感与无人机图像中的小目标、密集实例及遮挡边界，FLARE 在 DiffuDETR 基础上结合前景引导细节增强（FGDE）、渐进式分布细化（PDR）和候选对齐边界证据（CABE），通过三轮共享权重的流式框更新完成检测。DIOR 达到 57.47 AP，VisDrone2019-DET 达到 32.86 AP。",
+      tags: ["目标检测", "Flow Matching", "FGDE", "PDR", "CABE", "DIOR", "VisDrone2019-DET"],
       highlights: [
-        { value: "57.47 AP", label: "三模块全开", detail: "DIOR-HBB 验证集" },
-        { value: "20.93 APs", label: "小目标检测表现", detail: "与 AP 最佳轮对应" },
-        { value: "3 步", label: "Flow 定位更新", detail: "渐进式候选框细化" }
+        { value: "57.47 AP", label: "DIOR", detail: "较匹配多尺度基线 +0.72 AP" },
+        { value: "32.86 AP", label: "VisDrone2019-DET", detail: "完整配置较基线 +3.53 AP" },
+        { value: "59.46 M", label: "DIOR 配置参数量", detail: "基线 58.06 M · 三轮共享权重" }
       ],
       contributions: [
         {
-          title: "频域细节增强与前景引导",
-          text: "对浅层图像特征进行多尺度平滑与细节分离，通过自适应权重选择平滑分量，并结合前景监督突出目标区域。将细节特征融入检测特征与查询调制过程，为小目标识别和定位提供更充分的局部纹理信息。"
+          title: "前景引导细节增强（FGDE）",
+          text: "通过多尺度局部参考提取浅层细节残差，按前景概率加权后注入检测特征与解码器查询，为小目标补充局部纹理和定位线索。"
         },
         {
           title: "渐进式分布细化（PDR）",
-          text: "在三步流匹配定位过程中，将候选框四条边的位置表示为离散概率分布，通过分布细化得到更精细的边界预测。随 Flow 步骤推进，逐步提高细化端点的融合权重，使修正后的框继续参与后续状态更新，连接每一步的粗定位与精细定位。"
+          text: "为粗框四条边预测候选偏移分布，经证据校正后以期望解码细化边界。在三轮更新中逐步提高细化框在端点中的权重，并据此推进下一轮框状态，连接边界分布预测与流式几何更新。"
         },
         {
-          title: "边界证据对齐与质量校准",
-          text: "围绕四条边的候选位置采样对应图像特征，将视觉证据与边界分布的候选位置对齐。结合查询语义、框内外区域对比和几何信息，预测边界分布的修正量，并校准细化框的置信分数，使候选框排序同时参考分类与定位质量。"
+          title: "候选对齐边界证据（CABE）",
+          text: "在每个候选边界及其内外邻域采样，结合外观与局部对比校正候选偏移的分布权重。细化框解码后，再读取其边界特征并以 IoU 监督校准分类分数，使图像证据同时参与定位和排序。"
         },
         {
-          title: "数据与实验设置",
-          text: "使用 DIOR-HBB 的 20 类水平框标注，包含 11,725 张训练图像和 11,738 张验证图像。基线与全开模型采用共同初始化及多尺度训练增强，以固定 1200 尺寸设置进行 EMA 验证；每 5,000 步记录 AP 并保存 checkpoint，保留各轮指标与实验配置。"
+          title: "三轮共享与跨数据集验证",
+          text: "三轮复用图像特征和六层解码器参数，对预测序列分别匹配并施加监督。DIOR 使用匹配的多尺度训练协议比较模块组合；VisDrone2019-DET 比较完整检测器与训练配置，并报告 AP 及不同检测数量上限下的召回率。"
         }
       ],
-      trainingRoute: ["共同初始化", "DIOR-HBB 整模训练", "每 5,000 步 EMA 验证", "按 AP 选择最佳权重"],
+      trainingRoute: ["ResNet-50 / COCO 初始化", "前景细节与候选框初始化", "三轮独立匹配 / 序列监督", "边界分布与证据校准损失", "EMA 验证 / 按 AP 选择权重"],
       detailsLabel: "研究方法与实验结果",
-      resultsCaption: "FreqFlow-DETR：DIOR-HBB 基线与三模块全开对比",
-      resultsNote: "表中取各组 AP 最佳 checkpoint：基线为 80k，全开为 75k；APs 取自同一 checkpoint。两组均使用多尺度训练增强，验证时不使用多尺度 TTA。当前为单次 seed 实验，结果不代表同轮次或多 seed 统计比较。",
+      resultsCaption: "FLARE：DIOR、VisDrone2019-DET 与模型参数量",
+      resultsNote: "DIOR 采用匹配的多尺度训练协议，VisDrone 的提升比较完整检测器与训练配置。指标差值按论文中的未舍入结果计算。",
       results: [
-        { model: "Baseline（80k）", dataset: "DIOR-HBB", metric: "AP", value: "56.7543", comparison: "原始三步 DDIM 基线" },
-        { model: "Baseline（80k）", dataset: "DIOR-HBB", metric: "APs", value: "19.5236", comparison: "基线 AP 最佳轮的小目标结果" },
-        { model: "三模块全开（75k）", dataset: "DIOR-HBB", metric: "AP", value: "57.4733", comparison: "较基线 +0.7190 AP 点" },
-        { model: "三模块全开（75k）", dataset: "DIOR-HBB", metric: "APs", value: "20.9296", comparison: "较基线 +1.4060 APs 点" }
+        { model: "FLARE", dataset: "DIOR", metric: "AP", value: "57.47", comparison: "匹配多尺度基线 56.75，提升 0.72" },
+        { model: "FLARE", dataset: "DIOR", metric: "AP75", value: "62.62", comparison: "较匹配多尺度基线提升 1.02" },
+        { model: "FLARE", dataset: "DIOR", metric: "APs", value: "20.93", comparison: "基线 19.52，提升 1.41" },
+        { model: "FLARE", dataset: "VisDrone2019-DET", metric: "AP", value: "32.86", comparison: "完整配置较基线 29.33 提升 3.53" },
+        { model: "FLARE", dataset: "VisDrone2019-DET", metric: "AR100", value: "39.21", comparison: "基线 35.63" },
+        { model: "FLARE", dataset: "VisDrone2019-DET", metric: "AR500", value: "50.99", comparison: "基线 46.76" },
+        { model: "FLARE", dataset: "DIOR 配置", metric: "参数量", value: "59.46 M", comparison: "基线 58.06 M，增加 1.40 M" }
       ]
     }
   ]
